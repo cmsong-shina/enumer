@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"golang.org/x/tools/go/packages"
 )
 
 // openAPITypeInfo holds enum information needed for OpenAPI schema generation.
@@ -45,11 +47,33 @@ func (g *Generator) generateOpenAPIYAML(
 	if codegen {
 		b.WriteString(fmt.Sprintf("x-go-type: %s.%s\n", g.pkg.name, typeName))
 		b.WriteString("x-go-type-import:\n")
-		b.WriteString(fmt.Sprintf("  path: %s\n", g.pkg.typesPkg.Path()))
+		b.WriteString(fmt.Sprintf("  path: %s\n", g.pkg.importPath()))
 		b.WriteString(fmt.Sprintf("  name: %s\n", g.pkg.name))
 	}
 
 	writeOpenAPIFile(outPath, []byte(b.String()))
+}
+
+// importPath는 패키지의 실제 import 경로를 반환한다.
+func (pkg *Package) importPath() string {
+	// go list는 파일을 인자로 받으면 실제 경로 대신 이 이름을 쓴다.
+	const fileArgsPath = "command-line-arguments"
+
+	if path := pkg.typesPkg.Path(); path != fileArgsPath {
+		return path
+	}
+
+	// 파일이 속한 디렉터리를 다시 조회해 실제 경로를 구한다.
+	cfg := &packages.Config{Mode: packages.NeedName, Dir: pkg.dir}
+	pkgs, err := packages.Load(cfg, ".")
+	if err != nil {
+		log.Fatalf("resolving import path of %s: %s", pkg.dir, err)
+	}
+	if len(pkgs) != 1 || len(pkgs[0].Errors) > 0 || pkgs[0].PkgPath == fileArgsPath {
+		log.Fatalf("cannot resolve import path of %s; pass the package directory instead of files", pkg.dir)
+	}
+
+	return pkgs[0].PkgPath
 }
 
 // writeOpenAPIFile writes the given content to the specified path atomically.

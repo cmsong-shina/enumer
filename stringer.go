@@ -311,6 +311,7 @@ func (g *Generator) addPackage(pkg *packages.Package) {
 		defs:     pkg.TypesInfo.Defs,
 		files:    make([]*File, len(pkg.Syntax)),
 		typesPkg: pkg.Types,
+		dir:      pkg.Dir,
 	}
 
 	for i, file := range pkg.Syntax {
