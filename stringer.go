@@ -123,6 +123,11 @@ func main() {
 		log.Fatal("-openapi-out supports only a single type; run enumer once per type")
 	}
 
+	// 직접 구현한 마샬링 메서드가 있을 수 있으므로 오류 대신 경고만 한다.
+	if opts.generateOAPICodeGen && !opts.includeJSON && !opts.includeText {
+		log.Print("warning: -openapi-codegen without -json or -text: values are encoded as JSON numbers unless the type has its own marshaling method")
+	}
+
 	typs := strings.Split(typeNames, ",")
 
 	// We accept either one directory or a list of files. Which do we have?

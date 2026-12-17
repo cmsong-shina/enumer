@@ -40,7 +40,7 @@ Given the following code in `example.com/enumer-openapi/state/fanoscillationmode
 ```go
 package state
 
-//go:generate enumer -type=FanOscillationMode -transform lower -openapi-out ../path/to/generate/fanOscillationMode.yaml -openapi-codegen
+//go:generate enumer -type=FanOscillationMode -transform lower -json -openapi-out ../path/to/generate/fanOscillationMode.yaml -openapi-codegen
 type FanOscillationMode uint16
 
 const (
