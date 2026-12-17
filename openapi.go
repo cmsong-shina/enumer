@@ -95,7 +95,10 @@ func writeOpenAPIFile(path string, content []byte) {
 		os.Remove(tmpFile.Name())
 		log.Fatalf("writing OpenAPI output: %s", err)
 	}
-	tmpFile.Close()
+	if err := tmpFile.Close(); err != nil {
+		os.Remove(tmpFile.Name())
+		log.Fatalf("closing OpenAPI output: %s", err)
+	}
 
 	err = os.Rename(tmpFile.Name(), path)
 	if err != nil {
