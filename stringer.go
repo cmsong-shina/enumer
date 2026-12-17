@@ -531,7 +531,7 @@ func (g *Generator) generate(typeName string, opts generateOptions) {
 		g.buildGQLGenMethods(runs, typeName)
 	}
 	if opts.generateOpenAPI != "" {
-		g.generateOpenAPIYAML(values, typeName, opts.generateOpenAPI, opts.generateOAPICodeGen)
+		g.generateOpenAPIYAML(runs, typeName, opts.generateOpenAPI, opts.generateOAPICodeGen)
 	}
 	if opts.includePflagMethods {
 		g.buildPflagMethods(runs, typeName, runsThreshold)

@@ -19,7 +19,7 @@ type openAPITypeInfo struct {
 // If codegen is true, oapi-codegen extensions (x-go-type, x-go-type-import) are included.
 // This is a pure function with no side effects on Generator state.
 func (g *Generator) generateOpenAPIYAML(
-	values []Value,
+	runs [][]Value,
 	typeName string,
 	outPath string,
 	codegen bool,
@@ -29,8 +29,11 @@ func (g *Generator) generateOpenAPIYAML(
 	b.WriteString("type: string\n")
 	// Write enum field (available values) as JSON representaion
 	strRepr := []string{}
-	for _, v := range values {
-		strRepr = append(strRepr, v.name)
+	// 중복 상수는 runs에서만 제거되어 있으므로 원본 values 대신 runs를 쓴다.
+	for _, run := range runs {
+		for _, v := range run {
+			strRepr = append(strRepr, v.name)
+		}
 	}
 	jsonRepr, err := json.Marshal(strRepr)
 	if err != nil {
