@@ -166,7 +166,7 @@ Result is:
 
     In the existing implementation, when generating multiple types at once, the file is named after the first type.
 
-    This would likely produce invalid YAML like:
+    So `-openapi-out` with multiple types is rejected with an error. Simply appending them would produce invalid YAML like:
 
     ```yaml
     type: string

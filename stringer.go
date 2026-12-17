@@ -117,6 +117,12 @@ func main() {
 	if opts.generateOAPICodeGen && opts.generateOpenAPI == "" {
 		log.Fatal("-openapi-codegen requires -openapi-out to be set")
 	}
+
+	// 타입마다 같은 파일을 덮어써 마지막 타입만 남으므로 막는다.
+	if opts.generateOpenAPI != "" && strings.Contains(typeNames, ",") {
+		log.Fatal("-openapi-out supports only a single type; run enumer once per type")
+	}
+
 	typs := strings.Split(typeNames, ",")
 
 	// We accept either one directory or a list of files. Which do we have?
