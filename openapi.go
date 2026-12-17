@@ -100,6 +100,12 @@ func writeOpenAPIFile(path string, content []byte) {
 		log.Fatalf("closing OpenAPI output: %s", err)
 	}
 
+	// CreateTemp는 0600으로 만들므로 일반 파일 권한으로 바꾼다.
+	if err := os.Chmod(tmpFile.Name(), 0644); err != nil {
+		os.Remove(tmpFile.Name())
+		log.Fatalf("setting permissions of OpenAPI output: %s", err)
+	}
+
 	err = os.Rename(tmpFile.Name(), path)
 	if err != nil {
 		log.Fatalf("moving tempfile to OpenAPI output file: %s", err)
